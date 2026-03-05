@@ -1,0 +1,41 @@
+# Binaries
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Generated proto code (regenerate with: make generate)
+gen/
+
+# Test artifacts
+*.test
+*.out
+coverage.txt
+coverage.html
+
+# Go module cache
+vendor/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Docker
+.docker/
+
+# Build artifacts
+dist/

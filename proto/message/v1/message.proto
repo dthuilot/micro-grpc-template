@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package message.v1;
+
+option go_package = "github.com/dthuilot/micro-grpc-template/gen/proto/message/v1;messagev1";
+
+// MessageForwarder forwards arbitrary JSON payloads from Service A to Service B.
+service MessageForwarder {
+  // Forward sends a JSON payload (enriched by Service A) to Service B.
+  rpc Forward(ForwardRequest) returns (ForwardResponse);
+}
+
+// ForwardRequest carries the raw JSON payload with injected metadata fields.
+message ForwardRequest {
+  // payload is the JSON-encoded message body, enriched by Service A with
+  // _service_version, _timestamp, and _source fields.
+  bytes payload = 1;
+}
+
+// ForwardResponse acknowledges receipt of the message.
+message ForwardResponse {
+  // id is the unique identifier assigned to the message by Service B.
+  string id = 1;
+  // status is the processing result (e.g. "ok").
+  string status = 2;
+}

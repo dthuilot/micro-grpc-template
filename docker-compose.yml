@@ -1,0 +1,84 @@
+name: micro-grpc-template
+
+services:
+
+  # ─── Observability stack ────────────────────────────────────────────────────
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.104.0
+    command: ["--config=/etc/otel/config.yaml"]
+    volumes:
+      - ./otel-collector/config.yaml:/etc/otel/config.yaml:ro
+    ports:
+      - "4317:4317"   # OTLP gRPC (services send telemetry here)
+      - "4318:4318"   # OTLP HTTP
+      - "8888:8888"   # Collector self-metrics (Prometheus scrape target)
+      - "8889:8889"   # Prometheus exporter (scraped by Prometheus)
+    depends_on:
+      - jaeger
+    restart: unless-stopped
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.58
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    ports:
+      - "16686:16686"  # Jaeger UI
+      - "14250:14250"  # gRPC (OTel collector → Jaeger)
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.enable-lifecycle"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"   # Prometheus UI
+    restart: unless-stopped
+
+  # ─── Application services ────────────────────────────────────────────────────
+
+  service-b:
+    build:
+      context: .
+      dockerfile: deployments/service-b/Dockerfile
+      args:
+        SERVICE_VERSION: "${SERVICE_VERSION:-dev}"
+    environment:
+      GRPC_PORT: "50051"
+      HTTP_PORT: "8081"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "otel-collector:4317"
+      OTEL_EXPORTER_OTLP_INSECURE: "true"
+      OTEL_SERVICE_NAME: "service-b"
+    ports:
+      - "8081:8081"   # HTTP (last-messages UI)
+      # gRPC port is intentionally only exposed on the internal network
+    depends_on:
+      - otel-collector
+    restart: unless-stopped
+
+  service-a:
+    build:
+      context: .
+      dockerfile: deployments/service-a/Dockerfile
+      args:
+        SERVICE_VERSION: "${SERVICE_VERSION:-dev}"
+    environment:
+      HTTP_PORT: "8080"
+      SERVICE_B_GRPC_ADDR: "service-b:50051"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "otel-collector:4317"
+      OTEL_EXPORTER_OTLP_INSECURE: "true"
+      OTEL_SERVICE_NAME: "service-a"
+    ports:
+      - "8080:8080"   # HTTP (forward endpoint)
+    depends_on:
+      - service-b
+      - otel-collector
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
