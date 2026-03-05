@@ -4,8 +4,8 @@ package message.v1;
 
 option go_package = "github.com/dthuilot/micro-grpc-template/gen/proto/message/v1;messagev1";
 
-// MessageForwarder forwards arbitrary JSON payloads from Service A to Service B.
-service MessageForwarder {
+// MessageForwarderService forwards arbitrary JSON payloads from Service A to Service B.
+service MessageForwarderService {
   // Forward sends a JSON payload (enriched by Service A) to Service B.
   rpc Forward(ForwardRequest) returns (ForwardResponse);
 }

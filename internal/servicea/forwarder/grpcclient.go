@@ -12,10 +12,10 @@ import (
 	messagev1 "github.com/dthuilot/micro-grpc-template/gen/proto/message/v1"
 )
 
-// Forwarder wraps the MessageForwarder gRPC client.
+// Forwarder wraps the MessageForwarderService gRPC client.
 type Forwarder struct {
 	conn   *grpc.ClientConn
-	client messagev1.MessageForwarderClient
+	client messagev1.MessageForwarderServiceClient
 }
 
 // New dials Service B at addr and returns a Forwarder.
@@ -33,7 +33,7 @@ func New(addr string) (*Forwarder, error) {
 
 	return &Forwarder{
 		conn:   conn,
-		client: messagev1.NewMessageForwarderClient(conn),
+		client: messagev1.NewMessageForwarderServiceClient(conn),
 	}, nil
 }
 

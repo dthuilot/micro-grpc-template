@@ -1,29 +1,30 @@
 version: "2"
 
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/dthuilot/micro-grpc-template
+
 linters:
   enable:
     - errcheck
-    - gosimple
     - govet
     - ineffassign
     - staticcheck
     - unused
-    - gofmt
-    - goimports
     - misspell
     - revive
     - bodyclose
     - noctx
     - exhaustive
-
-linters-settings:
-  goimports:
-    local-prefixes: github.com/dthuilot/micro-grpc-template
-
-issues:
-  exclude-dirs:
-    - gen
-  exclude-rules:
-    # Ignore "exported function ... should have comment" in generated code.
-    - path: gen/
-      linters: [revive]
+  exclusions:
+    paths:
+      - gen
+    rules:
+      - path: gen/
+        linters:
+          - revive

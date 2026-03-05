@@ -17,9 +17,9 @@ import (
 	"github.com/dthuilot/micro-grpc-template/internal/serviceb/store"
 )
 
-// GRPCServer implements the MessageForwarder gRPC service.
+// GRPCServer implements the MessageForwarderService gRPC service.
 type GRPCServer struct {
-	messagev1.UnimplementedMessageForwarderServer
+	messagev1.UnimplementedMessageForwarderServiceServer
 	store           *store.Store
 	logger          *slog.Logger
 	messagesCounter metric.Int64Counter
@@ -45,7 +45,7 @@ func NewGRPCServer(s *store.Store, logger *slog.Logger) (*GRPCServer, error) {
 	}, nil
 }
 
-// Forward implements MessageForwarder.Forward.
+// Forward implements MessageForwarderService.Forward.
 func (s *GRPCServer) Forward(ctx context.Context, req *messagev1.ForwardRequest) (*messagev1.ForwardResponse, error) {
 	if !json.Valid(req.Payload) {
 		return nil, status.Error(codes.InvalidArgument, "payload must be valid JSON")

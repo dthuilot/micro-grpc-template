@@ -1,3 +1,4 @@
+// Package main is the entrypoint for Service B.
 package main
 
 import (
@@ -63,9 +64,9 @@ func main() {
 	grpcServer := grpc.NewServer(
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 	)
-	messagev1.RegisterMessageForwarderServer(grpcServer, grpcImpl)
+	messagev1.RegisterMessageForwarderServiceServer(grpcServer, grpcImpl)
 
-	lis, err := net.Listen("tcp", ":"+grpcPort)
+	lis, err := (&net.ListenConfig{}).Listen(ctx, "tcp", ":"+grpcPort)
 	if err != nil {
 		logger.Error("failed to listen on gRPC port", slog.String("error", err.Error()))
 		os.Exit(1)
