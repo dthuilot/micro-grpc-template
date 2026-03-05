@@ -105,7 +105,7 @@ Terminal 1 — Service B:
 ```bash
 GRPC_PORT=50051 \
 HTTP_PORT=8081 \
-OTEL_EXPORTER_OTLP_ENDPOINT=localhost:4317 \
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317 \
 OTEL_EXPORTER_OTLP_INSECURE=true \
 ./bin/service-b
 ```
@@ -115,7 +115,7 @@ Terminal 2 — Service A:
 ```bash
 HTTP_PORT=8080 \
 SERVICE_B_GRPC_ADDR=localhost:50051 \
-OTEL_EXPORTER_OTLP_ENDPOINT=localhost:4317 \
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317 \
 OTEL_EXPORTER_OTLP_INSECURE=true \
 ./bin/service-a
 ```

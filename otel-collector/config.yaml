@@ -23,9 +23,9 @@ processors:
         action: upsert
 
 exporters:
-  # Traces → Jaeger
-  otlp/jaeger:
-    endpoint: jaeger:14250
+  # Traces → Jaeger (OTLP/HTTP — Jaeger 1.58 gRPC OTLP has a registration bug)
+  otlphttp/jaeger:
+    endpoint: http://jaeger:4318
     tls:
       insecure: true
 
@@ -50,7 +50,7 @@ service:
     traces:
       receivers: [otlp]
       processors: [resource, batch]
-      exporters: [otlp/jaeger, debug]
+      exporters: [otlphttp/jaeger, debug]
     metrics:
       receivers: [otlp]
       processors: [resource, batch]
